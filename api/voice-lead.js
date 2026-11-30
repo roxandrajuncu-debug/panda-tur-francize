@@ -21,7 +21,11 @@ function secretOk(req) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Metodă nepermisă' }, { Allow: 'POST' });
-  if (!secretOk(req)) return send(res, 401, { error: 'Acces interzis' });
+  if (!secretOk(req)) {
+    // Doar lungimile, niciodată valorile: ajută să vezi dacă antetul lipsește sau e alt secret.
+    console.warn(`voice-lead 401: antet ${String(req.headers['x-voice-secret'] || '').trim().length} caractere, Vercel ${SECRET().length} caractere`);
+    return send(res, 401, { error: 'Acces interzis' });
+  }
   try {
     const body = await readBody(req, 10_000);
     const pkg = String(body.package || '').toLowerCase();
