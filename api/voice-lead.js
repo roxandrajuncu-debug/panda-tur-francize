@@ -7,7 +7,8 @@ import { cleanLead, withHistory, PACKAGES } from '../lib/lead.js';
 import { saveLead } from '../lib/store.js';
 import { notifyNewLead } from '../lib/telegram.js';
 
-const SECRET = () => (process.env.VOICE_WEBHOOK_SECRET || '').trim();
+// VOICE_WEBHOOK_SECRET_2 = secretul curent (rotit); VOICE_WEBHOOK_SECRET rămâne doar ca rezervă.
+const SECRET = () => (process.env.VOICE_WEBHOOK_SECRET_2 || process.env.VOICE_WEBHOOK_SECRET || '').trim();
 
 function secretOk(req) {
   const want = SECRET();
