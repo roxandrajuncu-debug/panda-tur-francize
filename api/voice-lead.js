@@ -7,11 +7,12 @@ import { cleanLead, withHistory, PACKAGES } from '../lib/lead.js';
 import { saveLead } from '../lib/store.js';
 import { notifyNewLead } from '../lib/telegram.js';
 
-const SECRET = () => process.env.VOICE_WEBHOOK_SECRET || '';
+const SECRET = () => (process.env.VOICE_WEBHOOK_SECRET || '').trim();
 
 function secretOk(req) {
   const want = SECRET();
-  const got = String(req.headers['x-voice-secret'] || '');
+  // trim: un spațiu sau un rând nou copiat din greșeală la capăt nu blochează cererile
+  const got = String(req.headers['x-voice-secret'] || '').trim();
   if (want.length < 16 || !got) return false;
   const a = crypto.createHash('sha256').update(got).digest();
   const b = crypto.createHash('sha256').update(want).digest();
