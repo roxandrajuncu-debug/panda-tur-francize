@@ -226,7 +226,7 @@ function renderInfo(l){
   box.innerHTML=`<div class="info-row"><span><b>Sursa:</b> <span class="src src-${esc(l.source)}">${esc(src)}</span></span><span><b>Creat:</b> ${fmtDateTime(l.createdAt)}</span>
       ${l.docPath?`<a class="btn small" href="/api/doc?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">Deschide originalul documentului</a>`:''}</div>
     <b>Istoria etapelor</b>
-    <ol class="hist">${hist.map((h,i)=>`<li><span class="hs">${i?'→ ':''}${esc(stageName(h.stage))}</span><time>${fmtDateTime(h.at)}</time></li>`).join('')}</ol>`;
+    <ol class="hist">${hist.map((h,i)=>`<li><span class="hs">${i?'→ ':''}${esc(stageName(h.stage))}${h.by?` <b class="hby">${esc(h.by)}</b>`:''}</span><time>${fmtDateTime(h.at)}</time></li>`).join('')}</ol>`;
   box.hidden=false;
 }
 async function moveStage(id,stage){
