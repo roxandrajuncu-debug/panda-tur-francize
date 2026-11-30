@@ -160,7 +160,7 @@ fieldset{border:none;margin:0;padding:0;min-width:0}
 .stat.paid b{color:var(--accent)}
 .col[data-stage="achitat"]{background:var(--accent-soft)}
 .src{font-weight:700}
-.src-site{color:var(--cold)} .src-telegram{color:#2a8bd0} .src-vizitka{color:var(--warm)} .src-manual{color:var(--accent)}
+.src-site{color:var(--cold)} .src-telegram{color:#2a8bd0} .src-vizitka{color:var(--warm)} .src-manual{color:var(--accent)} .src-voce{color:#8a4fd8}
 .card-info{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .info-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}

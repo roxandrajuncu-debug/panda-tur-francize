@@ -51,6 +51,12 @@
   </div>
 </section>
 
+<nav class="secnav gutter" aria-label="Secțiuni">
+  <div class="inner">
+    <a href="#pasi">Cum decurge</a><a href="#pachete">Prețuri</a><a href="#agentii">Agenții</a><a href="#program">Program</a><a href="#cerere">Cerere</a><a href="#contacte">Contacte</a>
+  </div>
+</nav>
+
 <section class="steps gutter" aria-labelledby="pasi">
   <div class="inner">
     <h2 id="pasi">Cum decurge</h2>
@@ -60,6 +66,40 @@
       <li><b>Întâlnire</b><span>Prezentarea francizei și a condițiilor</span></li>
       <li><b>Contract</b><span>Semnăm și pregătim deschiderea agenției</span></li>
     </ol>
+  </div>
+</section>
+
+<section class="sec gutter" id="pachete" aria-labelledby="h-pachete">
+  <div class="inner">
+    <h2 id="h-pachete">Pachete și prețuri</h2>
+    <div class="cards3">
+      <article class="pk"><h3>Start</h3><b>de la 10.000 €</b><p>Agenție mică sau punct de vânzare în centrul raional. Brand, sistem de rezervări, instruire de 2 săptămâni.</p></article>
+      <article class="pk hot"><h3>Standard</h3><b>de la 18.000 €</b><p>Oficiu complet în oraș mare. Plus campanii de marketing locale și un manager dedicat în primele 6 luni.</p></article>
+      <article class="pk"><h3>Premium</h3><b>de la 30.000 €</b><p>Exclusivitate pe regiune, oficiu flagship, acces la tururi charter și condiții speciale la touroperatori.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec gutter" id="agentii" aria-labelledby="h-agentii">
+  <div class="inner">
+    <h2 id="h-agentii">Agenții deschise <span class="demo">date de exemplu</span></h2>
+    <div class="cards3">
+      <article class="pk"><h3>Bălți</h3><p>Pachet Standard · deschisă în 6 săptămâni de la semnarea contractului.</p></article>
+      <article class="pk"><h3>Cahul</h3><p>Pachet Start · punct de vânzare lângă piața centrală.</p></article>
+      <article class="pk"><h3>Orhei</h3><p>Pachet Start · agenție nouă, fără experiență anterioară în turism.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec gutter" id="program" aria-labelledby="h-program">
+  <div class="inner">
+    <h2 id="h-program">Programul departamentului de francize <span class="demo">date de exemplu</span></h2>
+    <ul class="hours">
+      <li><b>Luni – Vineri</b><span>9:00 – 18:00</span></li>
+      <li><b>Sâmbătă</b><span>10:00 – 14:00</span></li>
+      <li><b>Duminică</b><span>închis</span></li>
+    </ul>
+    <p class="note">Cererile de pe site și de la asistentul vocal sunt primite non-stop; managerul sună în orele de program.</p>
   </div>
 </section>
 
@@ -140,6 +180,19 @@
   </div>
 </section>
 
+<section class="sec gutter" id="contacte" aria-labelledby="h-contacte">
+  <div class="inner">
+    <h2 id="h-contacte">Contacte <span class="demo">date de exemplu</span></h2>
+    <ul class="hours">
+      <li><b>Telefon</b><span>+373 XX XXX XXX</span></li>
+      <li><b>Email</b><span>franciza@exemplu.md</span></li>
+      <li><b>Adresa</b><span>Chișinău, str. Exemplu 1, oficiul Panda Tour</span></li>
+    </ul>
+  </div>
+</section>
+
+<elevenlabs-convai id="voice" hidden></elevenlabs-convai>
+
 <footer class="gutter">
   <div class="inner">
     <span>© Panda Tour Moldova · Departamentul francize</span>
@@ -148,6 +201,28 @@
 </footer>
 
 <script>
+// Asistentul vocal (ElevenLabs). ID-ul agentului e public; cheile stau în ElevenLabs și în Vercel.
+const VOICE_AGENT_ID='agent_7801m8p8r134fny9z1awh1b26rh6';
+// Secțiunile pe care asistentul are voie să le deschidă (instrumentul client „navigheaza”).
+const SECTIONS={pasi:'pasi',pachete:'pachete',preturi:'pachete',agentii:'agentii',lucrari:'agentii',program:'program',orar:'program',grafic:'program',cerere:'cerere',formular:'cerere',contacte:'contacte'};
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+function navigheaza({sectiune}){
+  const id=SECTIONS[norm(sectiune)];
+  if(!id) return `Secțiunea „${sectiune}” nu există pe site. Disponibile: cum decurge, prețuri, agenții, program, cerere, contacte.`;
+  const el=document.getElementById(id);
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  history.replaceState(null,'','#'+id);
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  return `Am deschis secțiunea „${id}”.`;
+}
+if(VOICE_AGENT_ID){
+  const w=document.getElementById('voice');
+  w.setAttribute('agent-id',VOICE_AGENT_ID); w.hidden=false;
+  w.addEventListener('elevenlabs-convai:call',e=>{e.detail.config.clientTools={navigheaza}});
+  const sc=document.createElement('script');
+  sc.src='https://unpkg.com/@elevenlabs/convai-widget-embed@0.25.2/dist/index.js'; sc.async=true;
+  document.body.appendChild(sc);
+}
 const startedAt=Date.now();
 const src=new URLSearchParams(location.search).get('src');
 const $=id=>document.getElementById(id);

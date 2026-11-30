@@ -1,6 +1,6 @@
 // Pipeline-ul echipei: citește cererile din /api/leads, calculează scorul și le afișează pe etape.
 const STAGES=[{id:'nou',t:'Nou'},{id:'apel',t:'Apel'},{id:'intalnire',t:'Întâlnire'},{id:'contract',t:'Contract'},{id:'achitat',t:'Achitat'},{id:'respins',t:'Respins'}];
-const SOURCES=[['site','Site'],['manual','Manual (apel, întâlnire)'],['telegram','Telegram'],['vizitka','Carte de vizită'],['facebook','Facebook'],['instagram','Instagram'],['telefon','Telefon'],['email','Email'],['altul','Altă sursă']];
+const SOURCES=[['site','Site'],['manual','Manual (apel, întâlnire)'],['telegram','Telegram'],['vizitka','Carte de vizită'],['facebook','Facebook'],['instagram','Instagram'],['telefon','Telefon'],['email','Email'],['altul','Altă sursă'],['voce','Голос (agent vocal)']];
 // La adăugarea manuală se pot alege doar aceste surse (Site, Telegram și Vizitka se pun automat).
 const MANUAL_SOURCES=SOURCES.filter(([v])=>['manual','facebook','instagram','telefon','email','altul'].includes(v));
 const PKG={start:'Start',standard:'Standard',premium:'Premium'};
