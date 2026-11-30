@@ -42,5 +42,17 @@
       }
     ]
   },
-  "plansDirectory": ".plans"
+  "plansDirectory": ".plans",
+  "extraKnownMarketplaces": {
+    "vibe-school": {
+      "source": {
+        "source": "github",
+        "repo": "mosu1985/vibe-flow"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "vibe-flow@vibe-school": true,
+    "vibe-flow-vercel@vibe-school": true
+  }
 }
