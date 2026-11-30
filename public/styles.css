@@ -184,3 +184,13 @@ fieldset{border:none;margin:0;padding:0;min-width:0}
 
 /* Marcaj în istoria etapelor pentru trecerile făcute din afara panoului (MCP din Claude Code) */
 .hby{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:#8a4fd8;color:#fff;vertical-align:1px}
+
+/* Facturi */
+.inv-box{margin-top:6px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.inv-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inv-meta{color:var(--muted);font-size:12px}
+.inv-actions{display:flex;gap:6px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.muted-note{color:var(--muted);font-size:13px;margin:0}
+dialog.wide{width:min(980px,calc(100vw - 32px))}
+.inv-table tbody tr{cursor:pointer}

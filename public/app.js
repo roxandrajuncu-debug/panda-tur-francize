@@ -226,13 +226,65 @@ function renderInfo(l){
   box.innerHTML=`<div class="info-row"><span><b>Sursa:</b> <span class="src src-${esc(l.source)}">${esc(src)}</span></span><span><b>Creat:</b> ${fmtDateTime(l.createdAt)}</span>
       ${l.docPath?`<a class="btn small" href="/api/doc?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">Deschide originalul documentului</a>`:''}</div>
     <b>Istoria etapelor</b>
-    <ol class="hist">${hist.map((h,i)=>`<li><span class="hs">${i?'→ ':''}${esc(stageName(h.stage))}${h.by?` <b class="hby">${esc(h.by)}</b>`:''}</span><time>${fmtDateTime(h.at)}</time></li>`).join('')}</ol>`;
+    <ol class="hist">${hist.map((h,i)=>`<li><span class="hs">${i?'→ ':''}${esc(stageName(h.stage))}${h.by?` <b class="hby">${esc(h.by)}</b>`:''}</span><time>${fmtDateTime(h.at)}</time></li>`).join('')}</ol>
+    <div class="inv-box" id="invBox"><b>Factură</b> <span class="muted">Se verifică…</span></div>`;
   box.hidden=false;
+  loadInvoiceBox(l);
 }
+
+// ---------- facturi ----------
+const INV_STATUS={emisa:['Emisă','warm'],achitata:['Achitată','cold'],anulata:['Anulată','off']};
+const money=n=>Number(n||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const ymd=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+const sentLabel=i=>i.sentAt?`trimisă ${fmtDateTime(i.sentAt)} (${i.sentVia==='telegram-client'?'Telegram client':'Telegram echipă'})`:'netrimisă';
+async function loadInvoiceBox(l){
+  const box=$('invBox'); if(!box) return;
+  try{const d=await api('/api/invoices?leadId='+encodeURIComponent(l.id)); if(editingId===l.id) renderInvBox(l,d.invoice)}
+  catch(err){box.innerHTML=`<b>Factură</b> <span class="muted">${esc(err.message)}</span>`}
+}
+function renderInvBox(l,inv){
+  const box=$('invBox'); if(!box) return;
+  if(!inv){
+    box.innerHTML=`<div class="inv-head"><b>Factură</b><span class="muted">nu există încă · se emite automat la trecerea în „Contract”</span></div>
+      <div class="inv-actions"><button class="btn small primary" type="button" data-inv="create">Emite factură PDF</button></div>`;
+  }else{
+    const [st,cls]=INV_STATUS[inv.status]||[inv.status,'off'];
+    box.innerHTML=`<div class="inv-head"><b>Factura ${esc(inv.label)}</b><span class="pill ${cls}">${st}</span>${inv.auto?'<span class="muted">automată</span>':''}</div>
+      <div class="inv-meta">${money(inv.total)} ${esc(inv.currency)} · emisă ${ymd(inv.issueDate)} · termen ${ymd(inv.dueDate)} · ${esc(sentLabel(inv))}${inv.paidAt?' · achitată '+fmtDateTime(inv.paidAt):''}</div>
+      <div class="inv-actions">
+        <a class="btn small" href="/api/invoices?id=${encodeURIComponent(inv.id)}&pdf=1" target="_blank" rel="noopener">Deschide PDF</a>
+        <button class="btn small" type="button" data-inv="send">Trimite în Telegram</button>
+        ${inv.status==='achitata'?'':'<button class="btn small primary" type="button" data-inv="paid">Marchează achitată</button>'}
+      </div>`;
+  }
+  box.onclick=async e=>{
+    const b=e.target.closest('button[data-inv]'); if(!b||b.disabled) return;
+    const act=b.dataset.inv; b.disabled=true; const old=b.textContent; b.textContent='Se lucrează…';
+    try{
+      if(act==='create'){const r=await api('/api/invoices',{method:'POST',body:JSON.stringify({leadId:l.id})});renderInvBox(l,r.invoice);toast(r.created?`Factura ${r.invoice.label} a fost emisă`:`Factura ${r.invoice.label} exista deja`)}
+      if(act==='send'){const r=await api('/api/invoices?id='+encodeURIComponent(inv.id)+'&action=send',{method:'POST'});renderInvBox(l,r.invoice);toast(r.to==='client'?'Factura a fost trimisă clientului în Telegram':'Factura a fost trimisă în chatul echipei din Telegram')}
+      if(act==='paid'){const r=await api('/api/invoices?id='+encodeURIComponent(inv.id)+'&action=paid',{method:'POST'});
+        if(r.lead){const x=leads.find(z=>z.id===l.id); if(x) Object.assign(x,r.lead); $('f_stage').value=r.lead.stage; renderInfo(r.lead); render()}
+        toast(`Factura ${r.invoice.label} e achitată · clientul a trecut în „Achitat”`)}
+    }catch(err){toast(err.message);b.disabled=false;b.textContent=old}
+  };
+}
+async function openInvoices(){
+  $('invList').textContent='Se încarcă…'; $('dlgInvoices').showModal();
+  try{
+    const d=await api('/api/invoices');
+    if(!d.invoices.length){$('invList').innerHTML='<p class="muted">Încă nu există facturi.</p>';return}
+    $('invList').innerHTML=`<table class="ltable inv-table"><thead><tr><th>Nr.</th><th>Client</th><th>Emisă</th><th>Termen</th><th>Sumă</th><th>Status</th><th>Trimisă</th><th></th></tr></thead><tbody>${d.invoices.map(i=>{const [st,cls]=INV_STATUS[i.status]||[i.status,'off'];
+      return `<tr data-lead="${esc(i.leadId)}"><td class="nm">${esc(i.label)}</td><td>${esc(i.client.name||'')}${i.client.city?`<div class="muted">${esc(i.client.city)}</div>`:''}</td><td class="when">${ymd(i.issueDate)}</td><td class="when">${ymd(i.dueDate)}</td><td class="when">${money(i.total)} ${esc(i.currency)}</td><td><span class="pill ${cls}">${st}</span>${i.auto?'<div class="muted">automată</div>':''}</td><td class="muted">${i.sentAt?fmtDateTime(i.sentAt):'—'}</td><td><a class="btn small" href="/api/invoices?id=${encodeURIComponent(i.id)}&pdf=1" target="_blank" rel="noopener">PDF</a></td></tr>`}).join('')}</tbody></table>`;
+  }catch(err){$('invList').innerHTML=`<p class="muted">${esc(err.message)}</p>`}
+}
+$('btnInvoices').addEventListener('click',openInvoices);
+$('btnInvClose').addEventListener('click',()=>$('dlgInvoices').close());
+$('invList').addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-lead]');if(tr&&leads.find(x=>x.id===tr.dataset.lead)){$('dlgInvoices').close();openLead(tr.dataset.lead)}});
 async function moveStage(id,stage){
   const l=leads.find(x=>x.id===id); if(!l||l.stage===stage) return;
   const prev=l.stage; l.stage=stage; render();
-  try{const r=await api('/api/leads?id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({stage})});Object.assign(l,r.lead);render();toast(`${l.name} → ${STAGES.find(s=>s.id===stage).t} (${ST_LABEL[STATUS_OF[stage]]})`)}
+  try{const r=await api('/api/leads?id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({stage})});Object.assign(l,r.lead);render();toast(`${l.name} → ${STAGES.find(s=>s.id===stage).t} (${ST_LABEL[STATUS_OF[stage]]})${r.invoice?` · factura ${r.invoice.label}`:''}`)}
   catch(err){l.stage=prev;render();toast('Nu s-a putut muta: '+err.message)}
 }
 

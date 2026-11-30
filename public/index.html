@@ -19,6 +19,7 @@
     <div class="actions">
       <button class="btn ghost" id="btnLogout" type="button">Ieșire</button>
       <button class="btn" id="btnCities" type="button">Priorități orașe</button>
+      <button class="btn" id="btnInvoices" type="button">Facturi</button>
       <a class="btn" href="/imagini">Imagini AI</a>
       <button class="btn" id="btnScan" type="button">Scanează vizită</button>
       <button class="btn primary" id="btnAdd" type="button">+ Client manual</button>
@@ -131,6 +132,15 @@
       </div>
     </div>
   </form>
+</dialog>
+
+<dialog id="dlgInvoices" class="wide">
+  <div class="dlg">
+    <h2>Facturi</h2>
+    <p class="muted-note">Numerotare continuă PT-0001, PT-0002… fără repetări. Factura se emite din fișa clientului sau automat la trecerea în „Contract”; o singură factură activă pe client.</p>
+    <div id="invList">Se încarcă…</div>
+    <div class="dlg-foot"><div></div><div><button class="btn" type="button" id="btnInvClose">Închide</button></div></div>
+  </div>
 </dialog>
 
 <dialog id="dlgCities">
