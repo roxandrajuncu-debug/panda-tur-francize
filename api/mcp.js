@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { send, readBody } from '../lib/http.js';
 import { STAGES, STATUS_OF_STAGE, withHistory } from '../lib/lead.js';
 import { listLeads, saveLead } from '../lib/store.js';
+import { ensureInvoice, invoiceLabel } from '../lib/invoices.js';
 
 const TOKEN = () => (process.env.MCP_TOKEN || '').trim();
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -149,7 +150,9 @@ async function callTool(name, args = {}) {
     const now = new Date().toISOString();
     const base = old.history?.length ? old : { history: [{ stage: old.stage, at: old.createdAt }] };
     const saved = await saveLead({ ...old, stage, status: STATUS_OF_STAGE[stage], updatedAt: now, history: withHistory(base, stage, now, 'MCP') });
-    return { schimbat: true, mesaj: `${saved.name}: ${STAGE_NAME[old.stage]} → ${STAGE_NAME[stage]} (scris în istorie cu marcajul MCP).`, client: brief(saved) };
+    let factura;
+    if (stage === 'contract') { try { const r = await ensureInvoice(saved, { auto: true }); factura = `${invoiceLabel(r.invoice.number)}${r.created ? ' (emisă acum)' : ' (exista deja)'}`; } catch (err) { factura = 'nu s-a emis: ' + err.message; } }
+    return { schimbat: true, mesaj: `${saved.name}: ${STAGE_NAME[old.stage]} → ${STAGE_NAME[stage]} (scris în istorie cu marcajul MCP).`, client: brief(saved), ...(factura ? { factura } : {}) };
   }
 
   const e = new Error('Instrument necunoscut: ' + name); e.rpc = -32602; throw e;

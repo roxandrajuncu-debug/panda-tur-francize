@@ -3,6 +3,13 @@ import { isAuthed } from '../lib/auth.js';
 import { send, readBody, queryParam, newId, handleError } from '../lib/http.js';
 import { cleanLead, withHistory } from '../lib/lead.js';
 import { listLeads, getLead, saveLead, deleteLead, removeFile } from '../lib/store.js';
+import { ensureInvoice } from '../lib/invoices.js';
+
+// La trecerea în „Contract” factura se emite automat (o singură dată pe client).
+async function autoInvoice(lead, oldStage) {
+  if (lead.stage !== 'contract' || oldStage === 'contract') return null;
+  try { return (await ensureInvoice(lead, { auto: true })).invoice; } catch (err) { console.error('Factura automată nu s-a emis:', err.message); return null; }
+}
 
 export default async function handler(req, res) {
   if (!isAuthed(req)) return send(res, 401, { error: 'Autentificare necesară' });
@@ -38,7 +45,8 @@ export default async function handler(req, res) {
         ...lead, id, createdAt: old.createdAt, updatedAt: now, tgUserId: old.tgUserId,
         history: withHistory(old.history?.length ? old : { history: [{ stage: old.stage, at: old.createdAt }] }, lead.stage, now),
       });
-      return send(res, 200, { lead: saved });
+      const invoice = await autoInvoice(saved, old.stage);
+      return send(res, 200, { lead: saved, invoice });
     }
 
     if (req.method === 'DELETE') {
